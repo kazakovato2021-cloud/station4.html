@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Збережи біорізноманіття</title>
+<meta name="claude:search" content="Фінальна станція екологічного квесту українською: калькулятор екологічного сліду, картки рідкісних видів, план порятунку та сертифікат дослідника.">
+<style>
+:root{color-scheme:light;--bg:#eef3f1;--ink:#12322b;--box:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1f1a;--ink:#e6f0ea;--box:#172b25}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Verdana,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1,h2,h3{font-family:Georgia,serif;line-height:1.2}
+.box{background:var(--box);border-radius:10px;padding:12px;margin:12px 0}
+select,input,textarea,button{font:inherit;box-sizing:border-box;max-width:100%}
+select,input,textarea{width:100%;margin:4px 0 8px;padding:8px}
+button{padding:10px 16px;border-radius:8px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+#cert{border:6px double var(--ink);text-align:center;background:var(--box);padding:24px;margin:16px 0}
+.msg{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Станція 4. Збережи біорізноманіття</h1>
+<p><b>Біорізноманіття</b> — це різноманіття видів, генів та екосистем. Його охороняють, зокрема, у заповідниках. <b>Червона книга України</b> містить види, яким загрожує зникнення. <b>Сталий розвиток</b> означає задовольняти свої потреби так, щоб і наступні покоління могли задовольнити свої.</p>
+
+<h2>Вкладка 3. Екологічний слід</h2>
+<div class="box"><div id="quiz"></div><button type="button" id="calc">Порахувати</button><p class="msg" id="foot" aria-live="polite"></p></div>
+
+<h2>Картки «Рідкісні види»</h2>
+<div id="cards"></div>
+
+<h2>План порятунку</h2>
+<div class="box">
+<label>Що зроблю я<textarea rows="2"></textarea></label>
+<label>Що може зробити наша школа<textarea rows="2"></textarea></label>
+<label>Про що попросимо громадські органи<textarea rows="2"></textarea></label>
+</div>
+
+<h2>Твій сертифікат</h2>
+<div class="box">
+<label>Ім’я дослідника або назва команди<input id="name" maxlength="60"></label>
+<button type="button" id="get">Отримати сертифікат</button>
+<p class="msg" id="res" aria-live="polite"></p>
+</div>
+<div id="cert" hidden><h2>Сертифікат дослідника</h2><p>Засвідчує, що</p><h3 id="who"></h3><p>успішно пройшов(ла) квест про біосферу та має план її порятунку.</p><p id="date"></p></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const Q=[['Як ти зазвичай добираєшся до школи?',['Пішки або велосипедом','Автобусом','Окремим автомобілем']],['Чи вимикаєш світло та прилади?',['Завжди','Інколи','Майже ніколи']],['Що робиш зі сміттям?',['Сортую','Інколи сортую','Викидаю все разом']],['Як користуєшся водою?',['Ощадливо','Інколи забуваю закрити кран','Не стежу']],['Чим носиш покупки?',['Власною торбою','По-різному','Щоразу новими пакетами']]];
+$('#quiz').innerHTML=Q.map(([q,o])=>`<label>${q}<select><option value="">Виберіть</option>${o.map((t,i)=>`<option value="${i}">${t}</option>`).join('')}</select></label>`).join('');
+$('#calc').onclick=()=>{
+const a=$$('#quiz select');
+if(a.some(s=>!s.value)){$('#foot').textContent='Дайте відповідь на всі запитання.';return}
+const n=a.reduce((t,s)=>t+ +s.value,0);
+$('#foot').textContent=(n<=3?'Твій слід невеликий.':n<=6?'Твій слід середній, є що покращити.':'Твій слід великий. Почни з однієї нової звички.')+' Кодове слово: СЛІД';
+};
+$('#cards').innerHTML=[['Підсніжник білосніжний','Ранньоквітуча рослина лісів. Загрози: зривання на букети, знищення місць зростання.','Не купуй первоцвіти.'],['Жук-олень','Великий жук із «рогами», личинки живуть у трухлявій деревині. Загроза: вирубування старих дерев.','Залишати старі дерева й пеньки там, де це безпечно.'],['Лелека чорний','Обережний птах, гніздиться в глухих лісах біля водойм. Загрози: вирубування лісів, турбування.','Не підходити до гнізд.'],['Видра річкова','Мешкає біля річок, живиться переважно рибою. Загрози: забруднення води, браконьєрство.','Берегти береги малих річок від сміття.']].map(([n,d,h])=>`<div class="box"><h3>${n}</h3><p>${d}</p><p><b>Як допомогти:</b> ${h}</p></div>`).join('');
+$('#get').onclick=()=>{
+const plan=$$('textarea').every(t=>t.value.trim()),name=$('#name').value.trim();
+$('#cert').hidden=true;
+$('#res').textContent=!plan?'Заповніть усі три пункти плану.':!name?'Впишіть ім’я або назву команди.':'';
+if(!plan||!name)return;
+$('#who').textContent=name;$('#date').textContent=new Date().toLocaleDateString('uk-UA');$('#cert').hidden=false;$('#cert').scrollIntoView({behavior:'smooth'});
+};
+</script>
+</body>
+</html>
